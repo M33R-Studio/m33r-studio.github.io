@@ -55,7 +55,7 @@ export default async function DocumentPage({ params }: Props) {
         <>
           <p className="mt-3 text-muted-foreground">{document.label}</p>
           <div className="mt-12 rounded-lg border bg-muted/50 p-6 text-sm leading-7">
-            正式な文書は準備中です。公開前に本文を追加してください。
+            M33RAの{document.label}は準備中です。
           </div>
         </>
       )}

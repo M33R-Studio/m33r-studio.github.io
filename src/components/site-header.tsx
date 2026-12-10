@@ -7,7 +7,7 @@ export function SiteHeader() {
     <header className="site-header">
       <Link href="/" aria-label="M33R Studio ホーム" className="brand"><Image src={logo} width={212} height={51} alt="M33R" /></Link>
       <nav aria-label="メインナビゲーション">
-        <Link href="/products">Products</Link>
+        <Link href="/products">All Products</Link>
         <Link href="/#about">About</Link>
         <Link href="/#contact">Contact</Link>
       </nav>

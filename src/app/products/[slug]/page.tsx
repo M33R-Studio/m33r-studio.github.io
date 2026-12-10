@@ -35,6 +35,7 @@ export default async function ProductPage({ params }: Props) {
       {product.slug === "codetap" ? <CodeTapDetails /> : <p className="mt-6 text-muted-foreground">製品情報は準備中です。</p>}
       <section aria-labelledby="documents-heading" className="mt-16">
         <h2 id="documents-heading" className="mb-5 text-lg font-semibold">Documents</h2>
+        {product.slug === "m33ra" && <p className="mb-5 text-sm text-muted-foreground">利用規約とプライバシーポリシーは準備中です。</p>}
         <div className="divide-y border-y">
           {documents.map((document) => (
             <Link

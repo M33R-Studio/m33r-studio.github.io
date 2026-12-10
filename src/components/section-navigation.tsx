@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { MouseEvent } from "react";
 
 const sections = [
   { id: "top", label: "Top" },
@@ -29,9 +28,13 @@ export function SectionNavigation() {
         if (target && target.getBoundingClientRect().top <= readingLine) current = index;
       });
 
-      // The last section may be too short to reach the reading line.
-      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
-        current = sections.length - 1;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (window.scrollY >= maxScroll - 2) {
+        // Keep the selected anchor when multiple sections share the last scroll position.
+        const anchorIndex = sections.findIndex(({ id }) => window.location.hash === `#${id}`);
+        const anchor = targets[anchorIndex];
+        const anchorAtBottom = anchor && anchor.getBoundingClientRect().top >= parseFloat(getComputedStyle(anchor).scrollMarginTop) - 2;
+        current = anchorAtBottom ? anchorIndex : sections.length - 1;
       }
       setActiveIndex(current);
     };
@@ -45,6 +48,7 @@ export function SectionNavigation() {
     resizeObserver.observe(document.body);
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("hashchange", scheduleUpdate);
     scheduleUpdate();
 
     return () => {
@@ -52,27 +56,9 @@ export function SectionNavigation() {
       resizeObserver.disconnect();
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("hashchange", scheduleUpdate);
     };
   }, []);
-
-  function navigate(event: MouseEvent<HTMLAnchorElement>, id: string) {
-    // Keep native link behavior for modified clicks and opening a new tab.
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const target = document.getElementById(id);
-    if (!target) return;
-
-    event.preventDefault();
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion || event.detail === 0) {
-      target.querySelectorAll<HTMLElement>("[data-scroll-reveal]").forEach((element) => {
-        element.dataset.revealImmediate = "true";
-        element.dataset.revealState = "visible";
-      });
-    }
-    // Keyboard navigation moves immediately. Pointer navigation preserves orientation.
-    target.scrollIntoView({ behavior: reduceMotion || event.detail === 0 ? "instant" : "smooth", block: "start" });
-    if (window.location.hash !== `#${id}`) window.history.pushState(null, "", `#${id}`);
-  }
 
   return (
     <nav className="section-navigation" aria-label="セクションナビゲーション">
@@ -82,8 +68,8 @@ export function SectionNavigation() {
       <ol>
         {sections.map(({ id, label }, index) => (
           <li key={id}>
-            <a href={`#${id}`} aria-label={`${label} セクションへ移動`} aria-current={index === activeIndex ? "location" : undefined} data-complete={index < activeIndex ? "true" : undefined} onClick={(event) => navigate(event, id)}>
-              <span className="section-navigation-label" aria-hidden="true">{label}</span>
+            <a href={`#${id}`} aria-current={index === activeIndex ? "location" : undefined} data-complete={index < activeIndex ? "true" : undefined}>
+              <span className="section-navigation-label">{label}</span>
               <span className="section-navigation-dot" aria-hidden="true" />
             </a>
           </li>
